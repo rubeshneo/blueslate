@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { speechErrorMessage } from '@/lib/speech-error'
 import { useTheme } from 'next-themes'
 import {
   Check, ArrowRight, Phone, Bot, Zap, Globe,
@@ -122,7 +123,8 @@ function VoiceAgent() {
       const text = e.results[0][0].transcript.trim()
       if (text) { setUserText(text); sendMessage(text) }
     }
-    r.onerror = () => { setError('Could not hear you. Try again or type below.'); setStatus('idle') }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    r.onerror = (e: any) => { setError(speechErrorMessage(e?.error)); setStatus('idle') }
     r.onend = () => { recogRef.current = null }
     recogRef.current = r
     r.start()
